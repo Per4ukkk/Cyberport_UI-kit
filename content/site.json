@@ -5,6 +5,6 @@
   },
   "access": {
     "enabled": true,
-    "machinePassword": true
+    "machinePassword": false
   }
 }
