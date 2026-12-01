@@ -28,6 +28,7 @@ node_modules/
 !/scripts/check.mjs
 !/scripts/site-access.mjs
 !/scripts/check-access.mjs
+!/scripts/login-assets.mjs
 
 # The temporary component galleries and extraction metadata stay local.
 /ui-kit/*gallery*

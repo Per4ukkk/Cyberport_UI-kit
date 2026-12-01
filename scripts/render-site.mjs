@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {siteIcon,writeSiteIcons} from './site-icons.mjs';
 import {buildDocumentation,componentTabs,renderComponentCode} from './documentation.mjs';
+import {writeLoginAssets} from './login-assets.mjs';
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const countLabel=n=>`${n} ${n===1?'статья':n<5?'статьи':'статей'}`;
@@ -27,6 +28,7 @@ export async function renderSite({root,dist,catalog,articleData}){
  const home=shell({title:'Главная',active:'home',pageClass:'home-page',body:`<section class="home-hero" aria-labelledby="home-title"><h1 class="wordmark" id="home-title">${layered('CYBERPORT','wordmark-cyberport')}${layered('UI KIT','wordmark-kit')}</h1><p class="hero-description">Требования к дизайну интерфейсов Cyberport.<br>По всем вопросам обращайтесь к <a href="mailto:TSeRoshchupkin@sberbank.ru">Тимофею</a> или <a href="mailto:KAKostycheva@sberbank.ru">Кристине</a>.</p><div class="hero-tools"><div class="resource-links">${resourceButtons}</div>${searchForm('home-search')}</div></section><section class="home-catalog" aria-labelledby="catalog-title"><h2 id="catalog-title">Элементы</h2><div class="catalog-columns"><div>${catalogGroup('Поля',[...articleBySlug.input.category.articles,'validation'],'fields')}</div><div>${catalogGroup('Кнопки',['button','menu-button'],'actions')}${catalogGroup('Элементы выбора',['checkbox','switch','radio','select'],'selection')}</div><div>${catalogGroup('Токены',['module','spacing','radius'],'foundations',true)}${catalogGroup('Остальное',['cards','badge'],'data')}</div></div></section><section class="home-workflows" aria-labelledby="workflow-title"><h2 id="workflow-title">Работа с UI-kit</h2><div class="catalog-columns">${workflows.map(item=>workflowColumn([item])).join('')}</div></section>`});
  await fs.rm(dist,{recursive:true,force:true});
  await fs.mkdir(dist,{recursive:true});
+ await writeLoginAssets(root,dist);
  await fs.writeFile(path.join(dist,'robots.txt'),'User-agent: *\nDisallow:\n');
  for(const name of ['styles.css','home-background.css','app.js','demos.js','favicon.svg','documentation.css','documentation.js','component-docs.js'])await fs.copyFile(path.join(root,'public',name),path.join(dist,name));
  await writeSiteIcons(root,dist);

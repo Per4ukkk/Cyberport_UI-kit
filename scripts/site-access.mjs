@@ -6,8 +6,8 @@ const headers={
  'Cache-Control':'private, no-store',
  'X-Robots-Tag':'noindex, noarchive',
  'X-Content-Type-Options':'nosniff',
- 'Referrer-Policy':'no-referrer',
- 'Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+ 'Referrer-Policy':'same-origin',
+ 'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src data:; img-src data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
 };
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const equal=(a,b)=>timingSafeEqual(createHash('sha256').update(a).digest(),createHash('sha256').update(b).digest());
@@ -76,7 +76,7 @@ function cookie(value,request,age=sessionSeconds){
 }
 function respond(text,status=200,extra={}){return new Response(text,{status,headers:{...headers,...extra}});}
 function loginPage(next,error=''){
- return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, noarchive"><title>Вход — Cyberport UI Kit</title><style>*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;background:#f7f9fa;color:#262c31;font:16px/1.5 system-ui,-apple-system,sans-serif}.card{width:100%;max-width:400px;padding:32px;background:#fff;border:1px solid #e1e4e6;border-radius:16px}.brand{margin:0 0 32px;font-size:20px;letter-spacing:-.6px}.brand span{color:#0095ff}h1{font-size:28px;line-height:1.2;margin:0 0 12px}.intro{margin:0 0 24px;color:#667785}label{display:block;margin-bottom:8px}input,button{font:inherit;width:100%;border-radius:8px}input{padding:10px 12px;border:1px solid #cbd2d8;background:#fff;color:inherit}input:focus-visible,button:focus-visible{outline:2px solid #0095ff;outline-offset:3px}button{margin-top:20px;padding:11px 16px;border:0;background:#0095ff;color:#fff;cursor:pointer}button:hover{background:#0085e6}.error{color:#b3261e;margin:12px 0 0}</style></head><body><main class="card"><p class="brand"><span>cyberport</span> ui kit</p><h1>Вход в UI-kit</h1><p class="intro">Введите пароль доступа.</p><form method="post" action="/login/"><input type="hidden" name="next" value="${esc(next)}"><label for="password">Пароль</label><input id="password" name="password" type="password" autocomplete="current-password" required autofocus${error?' aria-invalid="true" aria-describedby="login-error"':''}>${error?`<p id="login-error" class="error" role="alert">${esc(error)}</p>`:''}<button type="submit">Войти</button></form></main></body></html>`;
+ return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, noarchive"><title>Вход — Cyberport UI Kit</title><link rel="stylesheet" href="/login/ui.css"><script type="module" src="/login/ui.js"></script><style>*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;background:#f7f9fa;color:#262c31;font:16px/1.5 'SB Sans Interface',sans-serif}.card{width:100%;max-width:400px;padding:32px;background:#fff;border:1px solid #e1e4e6;border-radius:16px}.brand{margin:0 0 32px;font-size:20px;letter-spacing:-.6px}.brand span{color:#0095ff}h1{font-size:28px;line-height:1.2;margin:0 0 12px}.intro{margin:0 0 24px;color:#667785}#login-controls{min-height:112px}.loading{color:#667785}</style></head><body><main class="card"><p class="brand"><span>cyberport</span> ui kit</p><h1>Вход в UI-kit</h1><p class="intro">Введите пароль доступа.</p><form method="post" action="/login/"><input type="hidden" name="next" value="${esc(next)}"><div id="login-controls" data-error="${esc(error)}"><p class="loading">Загрузка формы…</p></div><noscript>Для входа включите JavaScript.</noscript></form></main></body></html>`;
 }
 
 // Return null to continue serving the original static response, without rewriting URLs.
@@ -84,7 +84,7 @@ export async function siteAccess(request,settings={},env=process.env){
  if(settings.enabled!==true)return null;
  const url=new URL(request.url),pathname=normalizedPath(url);
  if(!pathname)return respond('Bad request',400);
- if(pathname==='/robots.txt'||pathname==='/favicon.svg')return null;
+ if(['/robots.txt','/favicon.svg','/login/ui.js','/login/ui.css'].includes(pathname))return null;
  const machine=isMachinePath(pathname);
  if(machine&&settings.machinePassword===false)return null;
  const password=env.CYBERPORT_SITE_PASSWORD,secret=env.CYBERPORT_SESSION_SECRET;

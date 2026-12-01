@@ -12,6 +12,23 @@ const request=(path,options={})=>new Request(origin+path,options);
 const post=(path,values={},headers={})=>request(path,{method:'POST',headers:{Origin:origin,'Content-Type':'application/x-www-form-urlencoded',...headers},body:new URLSearchParams(values)});
 const session=()=>`cyberport_session=${createSession(env.CYBERPORT_SITE_PASSWORD,env.CYBERPORT_SESSION_SECRET)}`;
 
+test('login uses the original DS factories and preserves Origin on native form POST',async()=>{
+ const response=await siteAccess(request('/login/'),closed,env);
+ // no-referrer makes native form POST send Origin:null, unlike fetch() in cors mode.
+ assert.equal(response.headers.get('referrer-policy'),'same-origin');
+ assert.match(response.headers.get('content-security-policy'),/script-src 'self'/);
+ const html=await response.text();
+ assert(html.includes('src="/login/ui.js"'));
+ assert(html.includes('href="/login/ui.css"'));
+ const js=await fs.readFile(new URL('../dist/login/ui.js',import.meta.url),'utf8');
+ for(const name of ['control-core.js','field.js','button.js']){
+  const source=(await fs.readFile(new URL('../ui-kit/'+name,import.meta.url),'utf8')).replace(/^import .+;\r?\n/gm,'').replace(/^export /gm,'');
+  assert(js.includes(source),'Unmodified DS factory: '+name);
+ }
+ for(const path of ['/login/ui.js','/login/ui.css'])assert.equal(await siteAccess(request(path),closed,{}),null,'Only login assets are available before auth');
+ for(const path of ['/login/ui.js/index.html','/login/other.js','/ui-kit/field.js'])assert.notEqual(await siteAccess(request(path),closed,env),null,'Other paths stay protected');
+});
+
 test('all existing manifest documents, sources, icons and downloads retain their paths and both access modes',async()=>{
  const manifest=JSON.parse(await fs.readFile(new URL('../dist/ai/manifest.json',import.meta.url)));
  const urls=new Set([

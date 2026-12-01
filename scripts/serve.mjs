@@ -25,9 +25,6 @@ http.createServer(async(req,res)=>{
    body=Buffer.concat(chunks);
   }
   const requestHeaders=new Headers(req.headers);
-  // The in-app browser uses an opaque origin for local pages. Trust its same-origin
-  // marker only on this loopback-only preview; production keeps strict Origin checks.
-  if(requestHeaders.get('origin')==='null'&&requestHeaders.get('sec-fetch-site')==='same-origin'&&['localhost','127.0.0.1','[::1]'].includes(url.hostname))requestHeaders.set('origin',url.origin);
   const request=new Request(url,{method,headers:requestHeaders,body});
   const gate=await siteAccess(request,access,process.env);
   if(gate){res.writeHead(gate.status,Object.fromEntries(gate.headers));return res.end(method==='HEAD'?undefined:Buffer.from(await gate.arrayBuffer()));}
