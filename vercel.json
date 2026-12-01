@@ -3,6 +3,17 @@
   "framework": null,
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "installCommand": "",
-  "trailingSlash": true
+  "installCommand": "npm ci --ignore-scripts --no-audit --no-fund",
+  "trailingSlash": true,
+  "proxy": {
+    "entrypoint": "proxy.js"
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {"key": "X-Robots-Tag", "value": "noindex, noarchive"}
+      ]
+    }
+  ]
 }

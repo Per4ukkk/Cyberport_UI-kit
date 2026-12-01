@@ -2,5 +2,9 @@
   "publicOrigin": "https://cyberport-ui-kit.vercel.app",
   "features": {
     "componentCode": true
+  },
+  "access": {
+    "enabled": true,
+    "machinePassword": true
   }
 }

@@ -5,6 +5,7 @@
 !/package.json
 !/package-lock.json
 !/vercel.json
+!/proxy.js
 !/scripts/
 !/content/
 !/public/
@@ -25,6 +26,8 @@ node_modules/
 !/scripts/site-icons.mjs
 !/scripts/serve.mjs
 !/scripts/check.mjs
+!/scripts/site-access.mjs
+!/scripts/check-access.mjs
 
 # The temporary component galleries and extraction metadata stay local.
 /ui-kit/*gallery*

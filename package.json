@@ -7,7 +7,13 @@
     "build": "node scripts/build.mjs",
     "dev": "node scripts/serve.mjs",
     "preview": "node scripts/serve.mjs --no-build",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "check:access": "node --test scripts/check-access.mjs"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@vercel/functions": "3.12.0"
+  }
 }
